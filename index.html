@@ -530,19 +530,34 @@
             </p>
           </form>
 
-          <!-- Confirmación de envío automático (con respaldo manual si no hay conexión) -->
+          <!-- Confirmación serena de envío automático (con respaldo silencioso solo si falla la conexión) -->
           <div class="quote-confirmation" id="confirmacion-presupuesto" tabindex="-1" hidden>
-            <div class="confirmation-step">
+            <div class="confirmation-hero">
               <span class="confirmation-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M5 13l4 4L19 7"/>
                 </svg>
               </span>
-              <span class="confirmation-badge" id="confirmacion-etiqueta">Enviado</span>
+              <span class="confirmation-badge" id="confirmacion-etiqueta">Solicitud recibida</span>
+              <h3 id="confirmacion-titulo">Solicitud enviada correctamente</h3>
+              <p id="confirmacion-mensaje">Estamos tramitando tu solicitud de presupuesto. Nuestro equipo la revisará y te responderá en breve.</p>
             </div>
-            <h3 id="confirmacion-titulo">Solicitud enviada correctamente</h3>
-            <p id="confirmacion-mensaje">Hemos recibido tu solicitud en <strong>burbujasalmendralejo@gmail.com</strong>. Te responderemos con tu presupuesto personalizado en horario laboral de lunes a viernes.</p>
-            <div class="confirmation-summary" id="resumen-presupuesto"></div>
+
+            <ol class="confirmation-next-steps" id="pasos-confirmacion" aria-label="Qué ocurre a continuación">
+              <li>
+                <span class="next-step-num" aria-hidden="true">01</span>
+                <span>Analizamos tus necesidades textiles y la frecuencia de tu negocio.</span>
+              </li>
+              <li>
+                <span class="next-step-num" aria-hidden="true">02</span>
+                <span>Preparamos una tarifa personalizada y sin compromiso.</span>
+              </li>
+              <li>
+                <span class="next-step-num" aria-hidden="true">03</span>
+                <span>Te contactamos en horario laboral (L–V · 08:00–14:00 y 16:00–18:00).</span>
+              </li>
+            </ol>
+
             <div class="confirmation-actions">
               <div class="fallback-actions" id="acciones-respaldo" hidden>
                 <a class="btn btn-primary btn-block" id="btn-enviar-correo" href="mailto:burbujasalmendralejo@gmail.com">
@@ -566,13 +581,10 @@
                 rel="noopener noreferrer"
                 hidden
               >
-                Enviar también por WhatsApp <span class="sr-only">(se abre en una pestaña nueva)</span>
+                Escribir también por WhatsApp <span class="sr-only">(se abre en una pestaña nueva)</span>
               </a>
-              <button class="btn btn-ghost btn-block" type="button" id="btn-copiar-resumen">
-                Copiar resumen de solicitud
-              </button>
-              <button class="btn-link" type="button" id="btn-editar-solicitud">
-                Enviar otra consulta o modificar datos
+              <button class="btn btn-ghost btn-block" type="button" id="btn-editar-solicitud">
+                Enviar nueva solicitud
               </button>
             </div>
           </div>

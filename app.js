@@ -300,18 +300,16 @@
   const confirmBadge = document.getElementById('confirmacion-etiqueta');
   const confirmTitle = document.getElementById('confirmacion-titulo');
   const confirmMessage = document.getElementById('confirmacion-mensaje');
+  const confirmSteps = document.getElementById('pasos-confirmacion');
   const fallbackActions = document.getElementById('acciones-respaldo');
-  const summaryBox = document.getElementById('resumen-presupuesto');
   const mailtoBtn = document.getElementById('btn-enviar-correo');
   const gmailBtn = document.getElementById('btn-enviar-gmail');
   const whatsappBtn = document.getElementById('btn-enviar-whatsapp');
-  const copySummaryBtn = document.getElementById('btn-copiar-resumen');
   const editRequestBtn = document.getElementById('btn-editar-solicitud');
 
-  let lastSummaryText = '';
-  let summaryCopyTimer = null;
+  let lastSubmissionDelivered = false;
 
-  if (quoteForm && confirmationBox && summaryBox) {
+  if (quoteForm && confirmationBox) {
     const requiredFields = [quoteForm.empresa, quoteForm.sector, quoteForm.contacto];
 
     requiredFields.forEach((field) => {
@@ -369,7 +367,7 @@
       });
 
       const servicesLabel = servicios.length ? servicios.join(', ') : 'A consultar';
-      lastSummaryText = [
+      const internalSummaryText = [
         'Solicitud de presupuesto — BURBUJAS LAVANDERÍA',
         `Empresa: ${empresa}`,
         `Sector: ${sector}`,
@@ -381,10 +379,8 @@
         .filter(Boolean)
         .join('\n');
 
-      summaryBox.textContent = lastSummaryText;
-
       const subjectText = `Nuevo presupuesto — ${empresa} (${sector})`;
-      const bodyText = `Hola equipo de Burbujas Lavandería,\n\nMe gustaría solicitar un presupuesto sin compromiso con los siguientes datos:\n\n${lastSummaryText}\n\nMuchas gracias.`;
+      const bodyText = `Hola equipo de Burbujas Lavandería,\n\nMe gustaría solicitar un presupuesto sin compromiso con los siguientes datos:\n\n${internalSummaryText}\n\nMuchas gracias.`;
 
       if (mailtoBtn) {
         mailtoBtn.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`;
@@ -397,6 +393,7 @@
         whatsappBtn.hidden = false;
       }
 
+      quoteForm.setAttribute('aria-busy', 'true');
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Enviando solicitud...';
@@ -440,27 +437,36 @@
         }
       }
 
+      lastSubmissionDelivered = deliveredAutomatically;
+      quoteForm.removeAttribute('aria-busy');
+
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Enviar solicitud de presupuesto';
       }
 
+      confirmationBox.classList.toggle('is-fallback', !deliveredAutomatically);
+
       if (deliveredAutomatically) {
-        if (confirmBadge) confirmBadge.textContent = 'Enviado automáticamente';
+        if (confirmBadge) confirmBadge.textContent = 'Solicitud recibida';
         if (confirmTitle) confirmTitle.textContent = 'Solicitud enviada correctamente';
         if (confirmMessage) {
-          confirmMessage.textContent = `Hemos recibido tu solicitud en ${CONFIG.email}. Te responderemos con tu presupuesto personalizado en horario laboral de lunes a viernes.`;
+          confirmMessage.textContent = `Estamos tramitando la solicitud de ${empresa}. Nuestro equipo la revisará y te responderá en breve en ${contacto}.`;
         }
+        if (confirmSteps) confirmSteps.hidden = false;
         if (fallbackActions) fallbackActions.hidden = true;
-        announce('Solicitud de presupuesto enviada correctamente a Burbujas Lavandería.');
+        if (editRequestBtn) editRequestBtn.textContent = 'Enviar nueva solicitud';
+        announce('Solicitud enviada correctamente. Estamos tramitando tu presupuesto.');
       } else {
         if (confirmBadge) confirmBadge.textContent = 'Envío alternativo rápido';
-        if (confirmTitle) confirmTitle.textContent = 'Solicitud preparada para enviar';
+        if (confirmTitle) confirmTitle.textContent = 'Completa tu envío por correo';
         if (confirmMessage) {
-          confirmMessage.textContent = `No se pudo completar el envío automático en este momento. Puedes remitirla al instante a ${CONFIG.email} desde cualquiera de estas opciones:`;
+          confirmMessage.textContent = `No se ha podido completar el envío automático en este momento. Puedes remitir tu solicitud al instante a ${CONFIG.email}:`;
         }
+        if (confirmSteps) confirmSteps.hidden = true;
         if (fallbackActions) fallbackActions.hidden = false;
-        announce('Solicitud preparada. Elige cómo deseas enviarla.');
+        if (editRequestBtn) editRequestBtn.textContent = 'Volver al formulario';
+        announce('No se pudo completar el envío automático. Elige una vía alternativa de correo.');
       }
 
       quoteForm.hidden = true;
@@ -469,27 +475,12 @@
       confirmationBox.focus({ preventScroll: true });
     });
 
-    if (copySummaryBtn) {
-      const baseSummaryLabel = 'Copiar resumen de solicitud';
-      copySummaryBtn.addEventListener('click', async () => {
-        if (!lastSummaryText) return;
-        try {
-          await navigator.clipboard.writeText(lastSummaryText);
-          if (summaryCopyTimer) window.clearTimeout(summaryCopyTimer);
-          copySummaryBtn.textContent = 'Resumen copiado al portapapeles';
-          announce('Resumen de solicitud copiado al portapapeles.');
-          summaryCopyTimer = window.setTimeout(() => {
-            copySummaryBtn.textContent = baseSummaryLabel;
-            summaryCopyTimer = null;
-          }, 2200);
-        } catch {
-          copySummaryBtn.textContent = 'No se pudo copiar automáticamente';
-        }
-      });
-    }
-
     if (editRequestBtn) {
       editRequestBtn.addEventListener('click', () => {
+        if (lastSubmissionDelivered) {
+          quoteForm.reset();
+          updateNotesPlaceholder('');
+        }
         confirmationBox.hidden = true;
         quoteForm.hidden = false;
         quoteForm.empresa.focus();
