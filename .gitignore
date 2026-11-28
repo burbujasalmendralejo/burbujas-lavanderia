@@ -1,0 +1,8 @@
+# Excluir el guion/brief interno para que no se publique en GitHub Pages
+*.pdf
+
+# Archivos temporales y del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
